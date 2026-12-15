@@ -15,19 +15,76 @@ const RANK_POINTS = [
     7 => 4, 8 => 3, 9 => 2, 10 => 1, 11 => 0, 12 => 0,
 ];
 
+/** Poin per kill default. */
+const DEFAULT_KILL_POINT = 1;
+
 /** Nilai kosong dianggap data pertandingan tidak ada (0 poin). */
 function is_blank($value): bool
 {
     return $value === null || (is_string($value) && trim($value) === '');
 }
 
-/** Poin placement untuk sebuah rank. Data kosong = 0. */
-function placement_points(?int $rank): int
+/** Sistem poin default (placement 1-12 + poin per kill). */
+function default_points(): array
+{
+    return ['placement' => RANK_POINTS, 'kill' => DEFAULT_KILL_POINT];
+}
+
+/** Poin placement untuk sebuah rank sesuai pengaturan aktif. Data kosong = 0. */
+function placement_points(?int $rank, ?array $settings = null): int
 {
     if ($rank === null) {
         return 0;
     }
-    return RANK_POINTS[$rank] ?? 0;
+    $placement = $settings['placement'] ?? RANK_POINTS;
+    return isset($placement[$rank]) ? (int) $placement[$rank] : 0;
+}
+
+/** Poin per kill sesuai pengaturan aktif. */
+function kill_points(?array $settings = null): int
+{
+    return (int) ($settings['kill'] ?? DEFAULT_KILL_POINT);
+}
+
+/**
+ * Validasi satu nilai poin: wajib bilangan bulat >= 0.
+ * @return array{value:?int, error:?string}
+ */
+function validate_point_value($value, string $label): array
+{
+    $text = trim((string) $value);
+    if (!preg_match('/^\d+$/', $text)) {
+        return ['value' => null, 'error' => $label . ' harus bilangan bulat 0 atau lebih.'];
+    }
+    return ['value' => (int) $text, 'error' => null];
+}
+
+/**
+ * Validasi seluruh pengaturan sistem poin.
+ * @return array{ok:bool, errors:array<string,string>, data:array}
+ */
+function validate_point_settings(array $post): array
+{
+    $errors    = [];
+    $placement = [];
+    for ($rank = 1; $rank <= 12; $rank++) {
+        $check = validate_point_value($post['placement'][$rank] ?? null, 'Poin rank ' . $rank);
+        if ($check['error'] !== null) {
+            $errors['placement_' . $rank] = $check['error'];
+        }
+        $placement[$rank] = $check['value'] ?? 0;
+    }
+
+    $kill = validate_point_value($post['kill'] ?? null, 'Poin per kill');
+    if ($kill['error'] !== null) {
+        $errors['kill'] = $kill['error'];
+    }
+
+    return [
+        'ok'     => $errors === [],
+        'errors' => $errors,
+        'data'   => ['placement' => $placement, 'kill' => $kill['value'] ?? DEFAULT_KILL_POINT],
+    ];
 }
 
 /**
@@ -131,8 +188,10 @@ function validate_submission(array $post): array
  *
  * @return array<int, array>  baris leaderboard berurutan
  */
-function calculate_leaderboard(array $teams): array
+function calculate_leaderboard(array $teams, ?array $settings = null): array
 {
+    $killPoint = kill_points($settings);
+
     $rows = [];
     foreach ($teams as $order => $team) {
         $matches    = [];
@@ -142,7 +201,7 @@ function calculate_leaderboard(array $teams): array
         foreach ($team['matches'] as $match) {
             $rank   = $match['rank'];
             $kill   = $match['kill'] ?? 0;
-            $points = placement_points($rank) + $kill;
+            $points = placement_points($rank, $settings) + ($killPoint * $kill);
 
             $totalKill  += $kill;
             $totalPoint += $points;

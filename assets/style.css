@@ -374,6 +374,26 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -.02em; }
 .alert strong { color: var(--danger); }
 .alert ul { margin: 8px 0 0; padding-left: 20px; }
 
+.alert-success {
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  border-left-color: var(--primary);
+}
+
+.result-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.points-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.points-kill { max-width: 240px; }
+
+.reset-poin-form { margin-top: 12px; }
+.reset-poin-form .form-actions { padding-top: 0; }
+
 /* ---------- Form ---------- */
 .rekap-form { display: grid; gap: 18px; }
 
@@ -447,6 +467,124 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -.02em; }
 
 .match .field { font-size: .68rem; }
 .match .field input { padding: 8px 9px; font-size: .9rem; text-align: center; }
+
+[hidden] { display: none !important; }
+
+/* ---------- Rekap: pencarian, filter, tab match ---------- */
+.rekap-tools { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.tools-note { margin-top: -8px; }
+
+.field select {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 500;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field select:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+.match-tabs {
+  position: sticky;
+  top: var(--sticky-top, 76px);
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.match-tab {
+  display: grid;
+  gap: 4px;
+  padding: 10px 10px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .18s, background .18s;
+}
+
+.match-tab:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
+.match-tab.active {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+}
+
+.match-tab-label { font-weight: 800; font-size: .95rem; }
+.match-tab.active .match-tab-label { color: var(--primary); }
+.match-tab-progress { font-size: .72rem; color: var(--muted); font-weight: 600; }
+
+.match-tab-bar {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.match-tab-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--primary-2));
+  transition: width .25s;
+}
+
+.match-panels { margin-top: 10px; }
+
+.match-panel {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.match-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.match-panel-head .match-label { text-align: left; }
+
+.match-points {
+  font-size: .86rem;
+  font-weight: 800;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.match-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.match-inputs .field input {
+  min-height: 46px;
+  padding: 12px 10px;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.draft-status { align-self: center; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.filter-empty-note { text-align: center; }
 
 .form-actions { display: flex; gap: 12px; flex-wrap: wrap; padding-top: 4px; }
 
@@ -556,6 +694,9 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -.02em; }
   .match-grid { gap: 8px; }
   .match .field input { padding: 9px 6px; }
   .form-actions .btn { flex: 1; }
+  .points-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .match-tabs { gap: 6px; padding: 6px; }
+  .match-tab { padding: 9px 8px 7px; }
   .page-head-actions { width: 100%; }
   .page-head-actions form { flex: 1; }
   .page-head-actions .btn { width: 100%; }
@@ -563,6 +704,12 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -.02em; }
 
 @media (max-width: 560px) {
   .card-grid, .steps, .card-grid.two, .meta-grid { grid-template-columns: 1fr; }
+  .points-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .result-actions { width: 100%; }
+  .result-actions .btn { flex: 1; }
+  .rekap-tools { grid-template-columns: 1fr; }
+  .match-tab-progress { font-size: .68rem; }
+  .draft-status { width: 100%; text-align: center; }
   .team-card { padding: 13px; }
   .match { padding: 8px; }
   .match .field span { font-size: .64rem; }

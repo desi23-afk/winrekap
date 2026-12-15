@@ -100,6 +100,35 @@ check('total poin = 0', $zero[0]['total_points'], 0);
 check('total kill = 0', $zero[0]['total_kill'], 0);
 check('poin match = 0', $zero[0]['matches'][0]['points'], 0);
 
+echo "\n== Pengaturan sistem poin ==\n";
+check('default points = RANK_POINTS', default_points()['placement'], RANK_POINTS);
+check('default kill = 1', default_points()['kill'], 1);
+check('poin "0" valid', validate_point_value('0', 'Poin')['value'], 0);
+check('poin "25" valid', validate_point_value('25', 'Poin')['value'], 25);
+check('poin "-1" ditolak', validate_point_value('-1', 'Poin')['error'] !== null, true);
+check('poin "2.5" ditolak', validate_point_value('2.5', 'Poin')['error'] !== null, true);
+
+$custom = validate_point_settings([
+    'placement' => [1 => 20, 2 => 15, 3 => 13, 4 => 11, 5 => 9, 6 => 8, 7 => 7, 8 => 6, 9 => 5, 10 => 4, 11 => 3, 12 => 1],
+    'kill'      => 2,
+]);
+check('pengaturan valid', $custom['ok'], true);
+check('poin rank 1 tersimpan', $custom['data']['placement'][1], 20);
+check('poin kill tersimpan', $custom['data']['kill'], 2);
+
+$badPoints = validate_point_settings(['placement' => [1 => 'abc'], 'kill' => -1]);
+check('pengaturan negatif ditolak', $badPoints['ok'], false);
+check('error poin rank tercatat', isset($badPoints['errors']['placement_1']), true);
+check('error poin kill tercatat', isset($badPoints['errors']['kill']), true);
+
+$customBoard = calculate_leaderboard([team('Uji', [[1, 3], [null, null], [null, null]])], $custom['data']);
+check('perhitungan pakai poin kustom (20 + 3x2)', $customBoard[0]['total_points'], 26);
+check('perhitungan default tetap 12 + 3', calculate_leaderboard([team('Uji', [[1, 3], [null, null], [null, null]])])[0]['total_points'], 15);
+
+$noKill = validate_point_settings(['placement' => [], 'kill' => '']);
+check('kill kosong ditolak', $noKill['ok'], false);
+check('placement kosong dianggap 0', $noKill['data']['placement'][1], 0);
+
 echo "\n== Hasil ==\n";
 echo "Lulus: {$passed} | Gagal: {$failed}\n";
 exit($failed === 0 ? 0 : 1);
